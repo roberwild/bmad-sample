@@ -1,0 +1,54 @@
+sequenceDiagram
+    actor Patient
+    participant Email as Email Client
+    participant WebApp as React Web App
+    participant Gateway as API Gateway<br/>(8080)
+    participant Auth as Auth Service<br/>(8081)
+    participant User as User Service<br/>(8082)
+    participant DB as PostgreSQL
+    participant RabbitMQ
+    participant Audit as Audit Service<br/>(8088)
+
+    Note over Patient,Audit: Email enviado en registro (ver diagrama 1)
+    
+    Patient->>Email: Abre email de verificación
+    Email-->>Patient: "Tu código: 123456"
+    
+    Patient->>WebApp: Ingresa código en formulario
+    WebApp->>Gateway: POST /api/v1/auth/verify-email<br/>{code: "123456"}<br/>Authorization: Bearer {token}
+    
+    Gateway->>Gateway: Validate JWT + Extract userId
+    Gateway->>Auth: Forward request
+    
+    Auth->>DB: SELECT verification_code<br/>WHERE user_id = ?<br/>AND code = ?<br/>AND expires_at > NOW()<br/>AND used = FALSE
+    
+    alt Code not found or expired
+        DB-->>Auth: No results
+        Auth-->>Gateway: 400 Bad Request<br/>"Código inválido o expirado"
+        Gateway-->>WebApp: Error
+        WebApp-->>Patient: "Código incorrecto"
+    else Code valid
+        DB-->>Auth: Code found
+        
+        Auth->>DB: BEGIN TRANSACTION
+        
+        Auth->>DB: UPDATE users<br/>SET status = 'ACTIVE',<br/>email_verified_at = NOW()<br/>WHERE id = ?
+        
+        Auth->>DB: UPDATE verification_codes<br/>SET used = TRUE,<br/>used_at = NOW()<br/>WHERE id = ?
+        
+        Auth->>DB: COMMIT
+        
+        Auth-->>RabbitMQ: Publish: EmailVerified<br/>{userId, email, timestamp}
+        
+        RabbitMQ-->>User: Consume: EmailVerified
+        User->>User: Update user profile cache
+        
+        RabbitMQ-->>Audit: Consume: EmailVerified
+        Audit->>DB: Log audit event<br/>(action: EMAIL_VERIFIED)
+        
+        Auth-->>Gateway: 200 OK<br/>{user: {status: ACTIVE}}
+        Gateway-->>WebApp: Response
+        WebApp-->>Patient: "¡Email verificado!<br/>Ya puedes hacer login"
+    end
+
+

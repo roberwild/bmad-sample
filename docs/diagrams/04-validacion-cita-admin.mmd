@@ -1,0 +1,75 @@
+sequenceDiagram
+    actor Admin
+    participant WebApp as React Web App
+    participant Gateway as API Gateway<br/>(8080)
+    participant Admin as Admin Service<br/>(8086)
+    participant Appointment as Appointment Service<br/>(8083)
+    participant Calendar as Calendar Service<br/>(8084)
+    participant DB as PostgreSQL
+    participant RabbitMQ
+    participant Notification as Notification Service<br/>(8085)
+    participant SMS as AWS SNS<br/>(SMS Provider)
+    participant Audit as Audit Service<br/>(8088)
+
+    Note over Admin,Audit: Paso 1: Ver Solicitudes Pendientes
+    
+    Admin->>WebApp: Abre panel admin
+    WebApp->>Gateway: GET /api/v1/admin/requests/pending<br/>Authorization: Bearer {token}
+    
+    Gateway->>Gateway: Validate JWT<br/>Check role = ADMIN or STAFF
+    Gateway->>Admin: Forward request
+    
+    Admin->>Appointment: GET /internal/requests/pending
+    Appointment->>DB: SELECT appointment_requests<br/>WHERE status = 'PENDING'<br/>ORDER BY created_at ASC
+    DB-->>Appointment: Pending requests
+    Appointment-->>Admin: Request list
+    Admin-->>Gateway: 200 OK<br/>[{requestId, patient, dentist, time, reason}]
+    Gateway-->>WebApp: Response
+    WebApp-->>Admin: Mostrar lista (modo batch)
+    
+    Note over Admin,Audit: Paso 2: Confirmar Solicitud
+    
+    Admin->>WebApp: Click "Confirmar" en solicitud
+    WebApp->>Gateway: POST /api/v1/admin/requests/{id}/confirm<br/>Authorization: Bearer {token}
+    
+    Gateway->>Gateway: Validate JWT + Check role
+    Gateway->>Admin: Forward request<br/>+ X-User-Id (admin)
+    
+    Admin->>Appointment: POST /internal/requests/{id}/confirm<br/>{confirmedBy: adminId}
+    
+    Appointment->>DB: BEGIN TRANSACTION
+    
+    Appointment->>DB: UPDATE appointment_request<br/>SET status = 'CONFIRMED',<br/>confirmed_by = ?,<br/>confirmed_at = NOW()<br/>WHERE id = ?
+    
+    Appointment->>DB: INSERT INTO appointments<br/>(user_id, dentist_id, slot_id,<br/>start_time, end_time, status: CONFIRMED)
+    DB-->>Appointment: Appointment created (UUID)
+    
+    Appointment->>DB: UPDATE availability_slot<br/>SET status = 'BOOKED'<br/>WHERE id = ?
+    
+    Appointment->>DB: COMMIT
+    
+    Appointment-->>RabbitMQ: Publish: AppointmentConfirmed<br/>{appointmentId, requestId, userId, dentistId, dateTime}
+    
+    par Parallel notifications
+        RabbitMQ-->>Notification: Consume: AppointmentConfirmed
+        Notification->>DB: Get user phone + appointment details
+        Notification->>SMS: Send SMS via AWS SNS<br/>"Tu cita está confirmada para {date} {time}"
+        SMS-->>Notification: Message ID
+        Notification->>DB: Log SMS sent<br/>(sms_logs table)
+    and
+        RabbitMQ-->>Notification: Send email confirmation
+        Notification->>DB: Log email sent
+    and
+        RabbitMQ-->>Audit: Consume: AppointmentConfirmed
+        Audit->>DB: Log audit event<br/>(action: APPOINTMENT_CONFIRMED, admin_id: X)
+    and
+        RabbitMQ-->>Calendar: Consume: AppointmentConfirmed
+        Calendar->>Calendar: Invalidate cache<br/>for affected date
+    end
+    
+    Appointment-->>Admin: 200 OK<br/>{appointment}
+    Admin-->>Gateway: Response
+    Gateway-->>WebApp: Response
+    WebApp-->>Admin: "Cita confirmada!<br/>SMS enviado al paciente"
+
+

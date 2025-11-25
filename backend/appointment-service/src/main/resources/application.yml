@@ -1,0 +1,37 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: appointment-service
+  
+  datasource:
+    url: jdbc:postgresql://localhost:5432/dental_booking
+    username: dental_user
+    password: dental_password
+    driver-class-name: org.postgresql.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: none # Schema managed by init scripts
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: dental_booking_appointments
+  
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: dental_user
+    password: dental_password
+
+appointment:
+  optimistic-lock-seconds: 60 # Time slot reserved during request
+  validation-window-hours: 2 # Expected validation time
+
+logging:
+  level:
+    com.dental.booking.appointment: INFO
+    org.springframework: INFO
+

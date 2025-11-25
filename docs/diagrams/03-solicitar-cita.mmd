@@ -1,0 +1,87 @@
+sequenceDiagram
+    actor Patient
+    participant WebApp as React Web App
+    participant Gateway as API Gateway<br/>(8080)
+    participant Calendar as Calendar Service<br/>(8084)
+    participant Appointment as Appointment Service<br/>(8083)
+    participant Redis
+    participant DB as PostgreSQL
+    participant RabbitMQ
+    participant Notification as Notification Service<br/>(8085)
+    participant Audit as Audit Service<br/>(8088)
+
+    Note over Patient,Audit: Paso 1: Ver Disponibilidad en Tiempo Real
+    
+    Patient->>WebApp: Abre calendario
+    WebApp->>Gateway: GET /api/v1/calendar/availability<br/>?dentistId=X&date=2025-11-25<br/>Authorization: Bearer {token}
+    
+    Gateway->>Gateway: Validate JWT
+    Gateway->>Calendar: Forward request
+    
+    Calendar->>Redis: GET availability_cache:{dentistId}:{date}
+    
+    alt Cache hit
+        Redis-->>Calendar: Cached availability
+    else Cache miss
+        Calendar->>DB: SELECT availability_slots<br/>WHERE dentist_id = ? AND date = ?<br/>AND status = 'AVAILABLE'
+        DB-->>Calendar: Available slots
+        Calendar->>Redis: SET availability_cache (TTL: 60s)
+    end
+    
+    Calendar-->>Gateway: 200 OK<br/>[{slotId, time, dentist, duration}]
+    Gateway-->>WebApp: Response
+    WebApp->>WebApp: Render calendario interactivo
+    WebApp-->>Patient: Mostrar slots disponibles
+    
+    Note over Patient,Audit: Paso 2: Crear Solicitud de Cita
+    
+    Patient->>WebApp: Selecciona slot + motivo
+    WebApp->>Gateway: POST /api/v1/appointments/request<br/>{slotId, reason}<br/>Authorization: Bearer {token}
+    
+    Gateway->>Gateway: Validate JWT + Extract userId
+    Gateway->>Appointment: Forward request<br/>+ Headers: X-User-Id, X-User-Role
+    
+    Appointment->>Redis: Acquire lock: appointment:{slotId}<br/>(TTL: 10s, retry: 3)
+    
+    alt Lock acquired
+        Appointment->>DB: BEGIN TRANSACTION
+        
+        Appointment->>DB: SELECT slot WHERE id = ?<br/>FOR UPDATE
+        DB-->>Appointment: Slot data
+        
+        alt Slot not available
+            Appointment->>DB: ROLLBACK
+            Appointment->>Redis: Release lock
+            Appointment-->>Gateway: 409 Conflict<br/>"Slot ya no disponible"
+        else Slot available
+            Appointment->>DB: INSERT appointment_request<br/>(user_id, slot_id, reason, status: PENDING)
+            DB-->>Appointment: Request created (UUID)
+            
+            Appointment->>DB: UPDATE availability_slot<br/>SET status = 'PENDING'<br/>WHERE id = ?
+            
+            Appointment->>DB: COMMIT
+            Appointment->>Redis: Release lock
+            Appointment->>Redis: Invalidate cache: availability_cache:*
+            
+            Appointment-->>RabbitMQ: Publish: AppointmentRequested<br/>{requestId, userId, slotId, dentistId}
+            
+            par Parallel processing
+                RabbitMQ-->>Notification: Consume: AppointmentRequested
+                Notification->>DB: Get user email + dentist info
+                Notification->>Notification: Send email: "Solicitud recibida"
+            and
+                RabbitMQ-->>Audit: Consume: AppointmentRequested
+                Audit->>DB: Log audit event<br/>(action: APPOINTMENT_REQUESTED)
+            end
+            
+            Appointment-->>Gateway: 201 Created<br/>{requestId, status: PENDING}
+            Gateway-->>WebApp: Response
+            WebApp-->>Patient: "Solicitud enviada!<br/>Te notificaremos cuando se confirme"
+        end
+    else Lock not acquired
+        Appointment-->>Gateway: 409 Conflict<br/>"Otro usuario está reservando este slot"
+        Gateway-->>WebApp: Error
+        WebApp-->>Patient: "Slot ocupado, elige otro"
+    end
+
+

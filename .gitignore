@@ -1,0 +1,192 @@
+# BMAD Sample - DentalBooking .gitignore
+
+# ==================== BACKEND (Java/Maven) ====================
+backend/**/target/
+backend/**/*.class
+backend/**/*.jar
+backend/**/*.war
+backend/**/*.ear
+backend/**/*.log
+backend/**/*.iml
+backend/**/.idea/
+backend/**/.settings/
+backend/**/.classpath
+backend/**/.project
+backend/**/.vscode/
+
+# Maven
+backend/**/pom.xml.tag
+backend/**/pom.xml.releaseBackup
+backend/**/pom.xml.versionsBackup
+backend/**/dependency-reduced-pom.xml
+
+# ==================== WEB APP (React/Vite) ====================
+web-app/node_modules/
+web-app/dist/
+web-app/build/
+web-app/.env.local
+web-app/.env.*.local
+web-app/.vite/
+web-app/.DS_Store
+web-app/*.log
+web-app/coverage/
+
+# ==================== MOBILE APP (Flutter) ====================
+mobile-app/.dart_tool/
+mobile-app/.flutter-plugins
+mobile-app/.flutter-plugins-dependencies
+mobile-app/.packages
+mobile-app/.pub-cache/
+mobile-app/.pub/
+mobile-app/build/
+mobile-app/ios/Pods/
+mobile-app/ios/.symlinks/
+mobile-app/ios/Flutter/.last_build_id
+mobile-app/android/.gradle/
+mobile-app/android/app/build/
+mobile-app/*.lock
+
+# Flutter generated files
+mobile-app/flutter_*.png
+mobile-app/flutter_export_environment.sh
+mobile-app/.flutter-plugins-dependencies
+
+# ==================== DOCKER & INFRASTRUCTURE ====================
+docker-compose.override.yml
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ==================== IDE & EDITORS ====================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# IntelliJ
+*.iml
+*.ipr
+*.iws
+.idea/
+out/
+
+# Eclipse
+.classpath
+.project
+.settings/
+bin/
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# ==================== OS ====================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ==================== SECRETS & CREDENTIALS ====================
+*.key
+*.pem
+*.p12
+*.jks
+secrets/
+credentials/
+.aws/
+.gcp/
+
+# Environment files with secrets
+.env.production
+.env.staging
+application-secrets.yml
+
+# ==================== DATABASE ====================
+*.sql
+*.db
+*.sqlite
+*.sqlite3
+
+# PostgreSQL dumps
+*.dump
+pg_dump_*
+
+# ==================== TEMPORARY FILES ====================
+*.tmp
+*.temp
+*.bak
+*.swp
+*~.nib
+tmp/
+temp/
+
+# ==================== DOCUMENTATION (KEEP TRACKED) ====================
+# We want to track these
+!docs/**/*.md
+!docs/**/*.html
+!docs/**/*.yaml
+
+# ==================== GRADLE (if used instead of Maven) ====================
+.gradle/
+gradle/
+gradlew
+gradlew.bat
+
+# ==================== TERRAFORM (if used for IaC) ====================
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfvars
+
+# ==================== NODE ====================
+node_modules/
+npm-debug.log
+yarn-error.log
+.pnpm-debug.log
+
+# ==================== COVERAGE & TEST REPORTS ====================
+coverage/
+test-results/
+junit/
+*.lcov
+.nyc_output/
+
+# ==================== BUILD ARTIFACTS ====================
+dist/
+build/
+out/
+target/
+
+# ==================== MISC ====================
+.cache/
+*.pid
+*.seed
+*.pid.lock
+
+# macOS
+.AppleDouble
+.LSOverride
+
+# Windows
+desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+.directory
+
+
+
+

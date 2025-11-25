@@ -1,0 +1,54 @@
+sequenceDiagram
+    participant WebApp as React Web App
+    participant Gateway as API Gateway<br/>(8080)
+    participant Auth as Auth Service<br/>(8081)
+    participant DB as PostgreSQL
+    participant RabbitMQ
+    participant Audit as Audit Service<br/>(8088)
+
+    Note over WebApp,Audit: Triggered cuando access token expira (24h)
+    
+    WebApp->>WebApp: Detect: API returns 401<br/>"Token expired"
+    
+    WebApp->>WebApp: Get refresh token<br/>from localStorage
+    
+    WebApp->>Gateway: POST /api/v1/auth/refresh<br/>{refreshToken: "xyz..."}
+    
+    Gateway->>Auth: Forward request
+    
+    Auth->>DB: SELECT refresh_token<br/>WHERE token = ?<br/>AND revoked = FALSE<br/>AND expires_at > NOW()
+    
+    alt Refresh token invalid
+        DB-->>Auth: Not found
+        Auth-->>Gateway: 401 Unauthorized<br/>"Refresh token inválido"
+        Gateway-->>WebApp: Error
+        WebApp->>WebApp: Clear tokens
+        WebApp->>WebApp: Redirect to /login
+    else Refresh token valid
+        DB-->>Auth: Token found + userId
+        
+        Auth->>DB: BEGIN TRANSACTION
+        
+        Auth->>DB: UPDATE refresh_tokens<br/>SET revoked = TRUE<br/>WHERE token = ?<br/>(One-time use)
+        
+        Auth->>DB: SELECT user WHERE id = ?
+        DB-->>Auth: User data
+        
+        Auth->>Auth: Generate new JWT tokens<br/>(access 24h + refresh 30d)
+        
+        Auth->>DB: INSERT new refresh_token<br/>(user_id, token, expires_at)
+        
+        Auth->>DB: COMMIT
+        
+        Auth-->>RabbitMQ: Publish: TokenRefreshed<br/>{userId, oldTokenId, newTokenId}
+        
+        RabbitMQ-->>Audit: Consume: TokenRefreshed
+        Audit->>DB: Log audit event<br/>(action: TOKEN_REFRESHED)
+        
+        Auth-->>Gateway: 200 OK<br/>{accessToken, refreshToken}
+        Gateway-->>WebApp: Response
+        WebApp->>WebApp: Update tokens in storage
+        WebApp->>WebApp: Retry failed API request
+    end
+
+

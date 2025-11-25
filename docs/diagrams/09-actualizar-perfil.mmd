@@ -1,0 +1,38 @@
+sequenceDiagram
+    actor Patient
+    participant WebApp as React Web App
+    participant Gateway as API Gateway<br/>(8080)
+    participant User as User Service<br/>(8082)
+    participant DB as PostgreSQL
+    participant RabbitMQ
+    participant Audit as Audit Service<br/>(8088)
+
+    Note over Patient,Audit: Caso: Cambiar teléfono y preferencias notificación
+    
+    Patient->>WebApp: Edita perfil
+    WebApp->>Gateway: PATCH /api/v1/users/me<br/>{phone: "+34612345679",<br/>notificationPrefs: {sms: false, email: true}}<br/>Authorization: Bearer {token}
+    
+    Gateway->>Gateway: Validate JWT + Extract userId
+    Gateway->>User: Forward request
+    
+    User->>DB: BEGIN TRANSACTION
+    
+    User->>DB: SELECT user WHERE id = ?<br/>(Get current data for audit)
+    DB-->>User: Current user data
+    
+    User->>DB: UPDATE users<br/>SET phone = ?,<br/>updated_at = NOW()<br/>WHERE id = ?
+    
+    User->>DB: UPDATE user_notification_preferences<br/>SET sms_enabled = FALSE,<br/>email_enabled = TRUE<br/>WHERE user_id = ?
+    
+    User->>DB: COMMIT
+    
+    User-->>RabbitMQ: Publish: UserProfileUpdated<br/>{userId, changes: {phone, notificationPrefs},<br/>before: {...}, after: {...}}
+    
+    RabbitMQ-->>Audit: Consume: UserProfileUpdated
+    Audit->>DB: INSERT audit_log<br/>(user_id, action: PROFILE_UPDATED,<br/>before_values: JSONB,<br/>after_values: JSONB,<br/>changed_by: userId)
+    
+    User-->>Gateway: 200 OK<br/>{user: updated data}
+    Gateway-->>WebApp: Response
+    WebApp-->>Patient: "Perfil actualizado"
+
+

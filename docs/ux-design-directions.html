@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DentalBooking - Direcciones de Diseño</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+            background: #f5f5f5;
+            line-height: 1.5;
+        }
+
+        .viewer-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #1E90FF 0%, #38A169 100%);
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .viewer-nav h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .viewer-nav-controls {
+            display: flex;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .mockup-container {
+            margin-top: 70px;
+            padding: 24px;
+            display: none;
+        }
+
+        .mockup-container.active {
+            display: block;
+        }
+
+        .mockup-header {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .mockup-header h2 {
+            font-size: 24px;
+            margin-bottom: 12px;
+            color: #212121;
+        }
+
+        .mockup-meta {
+            display: flex;
+            gap: 24px;
+            margin-top: 16px;
+            font-size: 14px;
+        }
+
+        .mockup-meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .mockup-meta-label {
+            font-weight: 600;
+            color: #757575;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.05em;
+        }
+
+        .mockup-meta-value {
+            color: #212121;
+        }
+
+        .mockup-preview {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Dirección 1: Dashboard Centrado con Cards Grandes */
+        .direction-1 {
+            background: linear-gradient(135deg, #F0F8FF 0%, #F0FFF4 100%);
+            min-height: 100vh;
+            padding: 40px;
+        }
+
+        .direction-1 .header-hero {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .direction-1 .header-hero h1 {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1E90FF 0%, #38A169 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+
+        .direction-1 .header-hero p {
+            font-size: 18px;
+            color: #616161;
+        }
+
+        .direction-1 .dentist-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .direction-1 .dentist-card {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        .direction-1 .dentist-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+        }
+
+        .direction-1 .dentist-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1E90FF 0%, #38A169 100%);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+        }
+
+        .direction-1 .dentist-name {
+            font-size: 22px;
+            font-weight: 600;
+            color: #212121;
+            margin-bottom: 8px;
+        }
+
+        .direction-1 .dentist-specialty {
+            font-size: 14px;
+            color: #757575;
+            margin-bottom: 20px;
+        }
+
+        .direction-1 .availability-badge {
+            background: #C6F6D5;
+            color: #22543D;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        /* Dirección 2: Sidebar con Calendario Grid */
+        .direction-2 {
+            display: flex;
+            height: 100vh;
+            background: #FAFAFA;
+        }
+
+        .direction-2 .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #1E90FF 0%, #38A169 100%);
+            color: white;
+            padding: 32px 24px;
+        }
+
+        .direction-2 .logo {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 48px;
+        }
+
+        .direction-2 .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .direction-2 .nav-item {
+            padding: 12px 16px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .direction-2 .nav-item:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .direction-2 .nav-item.active {
+            background: rgba(255,255,255,0.3);
+            font-weight: 600;
+        }
+
+        .direction-2 .main-content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .direction-2 .page-header {
+            margin-bottom: 32px;
+        }
+
+        .direction-2 .page-header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #212121;
+            margin-bottom: 8px;
+        }
+
+        .direction-2 .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 12px;
+        }
+
+        .direction-2 .calendar-header {
+            text-align: center;
+            font-weight: 600;
+            color: #757575;
+            padding: 12px;
+            font-size: 12px;
+        }
+
+        .direction-2 .calendar-slot {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .direction-2 .calendar-slot.available {
+            background: #C6F6D5;
+            color: #22543D;
+        }
+
+        .direction-2 .calendar-slot.available:hover {
+            background: #9AE6B4;
+            transform: scale(1.05);
+        }
+
+        .direction-2 .calendar-slot.occupied {
+            background: #E0E0E0;
+            color: #9E9E9E;
+            cursor: not-allowed;
+        }
+
+        /* Dirección 3: Mobile-First Stacked */
+        .direction-3 {
+            max-width: 420px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+        }
+
+        .direction-3 .mobile-header {
+            background: linear-gradient(135deg, #1E90FF 0%, #38A169 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 0 0 24px 24px;
+        }
+
+        .direction-3 .mobile-header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .direction-3 .mobile-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .direction-3 .mobile-content {
+            padding: 24px;
+        }
+
+        .direction-3 .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .direction-3 .quick-action-btn {
+            background: white;
+            border: 2px solid #E0E0E0;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .direction-3 .quick-action-btn:hover {
+            border-color: #1E90FF;
+            box-shadow: 0 4px 12px rgba(30, 144, 255, 0.1);
+        }
+
+        .direction-3 .quick-action-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .direction-3 .quick-action-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #424242;
+        }
+
+        .direction-3 .appointment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .direction-3 .appointment-card {
+            background: #F0F8FF;
+            border-left: 4px solid #1E90FF;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .direction-3 .appointment-date {
+            font-size: 12px;
+            color: #1E90FF;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .direction-3 .appointment-doctor {
+            font-size: 16px;
+            font-weight: 600;
+            color: #212121;
+            margin-bottom: 4px;
+        }
+
+        .direction-3 .appointment-time {
+            font-size: 14px;
+            color: #616161;
+        }
+
+        /* Dirección 4: Dense Information Dashboard */
+        .direction-4 {
+            background: #FAFAFA;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        .direction-4 .top-bar {
+            background: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .direction-4 .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .direction-4 .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .direction-4 .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1E90FF;
+            margin-bottom: 4px;
+        }
+
+        .direction-4 .stat-label {
+            font-size: 12px;
+            color: #757575;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .direction-4 .data-table {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .direction-4 table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .direction-4 th {
+            background: #F5F5F5;
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            color: #757575;
+            text-transform: uppercase;
+        }
+
+        .direction-4 td {
+            padding: 16px;
+            border-top: 1px solid #E0E0E0;
+            font-size: 14px;
+        }
+
+        /* Dirección 5: Minimalista con Mucho Espacio */
+        .direction-5 {
+            background: white;
+            min-height: 100vh;
+            padding: 80px 40px;
+        }
+
+        .direction-5 .minimal-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .direction-5 .minimal-header h1 {
+            font-size: 40px;
+            font-weight: 700;
+            color: #212121;
+            margin-bottom: 16px;
+        }
+
+        .direction-5 .minimal-header p {
+            font-size: 18px;
+            color: #757575;
+        }
+
+        .direction-5 .centered-action {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #FAFAFA;
+            border-radius: 24px;
+            padding: 48px;
+            text-align: center;
+        }
+
+        .direction-5 .centered-action h2 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #424242;
+            margin-bottom: 24px;
+        }
+
+        .direction-5 .big-cta {
+            background: linear-gradient(135deg, #1E90FF 0%, #38A169 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            padding: 20px 48px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 8px 24px rgba(30, 144, 255, 0.3);
+        }
+
+        .direction-5 .big-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(30, 144, 255, 0.4);
+        }
+
+        /* Dirección 6: Card Gallery con Imágenes */
+        .direction-6 {
+            background: linear-gradient(135deg, #F0F8FF 0%, #FFFFFF 100%);
+            min-height: 100vh;
+            padding: 40px;
+        }
+
+        .direction-6 .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .direction-6 .gallery-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .direction-6 .gallery-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+
+        .direction-6 .card-image {
+            height: 200px;
+            background: linear-gradient(135deg, #1E90FF 0%, #38A169 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+        }
+
+        .direction-6 .card-content {
+            padding: 24px;
+        }
+
+        .direction-6 .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #212121;
+            margin-bottom: 8px;
+        }
+
+        .direction-6 .card-description {
+            font-size: 14px;
+            color: #616161;
+            line-height: 1.6;
+        }
+
+        /* Dirección 7: Timeline Vertical */
+        .direction-7 {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 24px;
+            background: white;
+            min-height: 100vh;
+        }
+
+        .direction-7 .timeline-header {
+            margin-bottom: 48px;
+        }
+
+        .direction-7 .timeline-header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #212121;
+            margin-bottom: 8px;
+        }
+
+        .direction-7 .timeline {
+            position: relative;
+            padding-left: 40px;
+        }
+
+        .direction-7 .timeline::before {
+            content: '';
+            position: absolute;
+            left: 12px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, #1E90FF 0%, #38A169 100%);
+        }
+
+        .direction-7 .timeline-item {
+            position: relative;
+            margin-bottom: 32px;
+        }
+
+        .direction-7 .timeline-dot {
+            position: absolute;
+            left: -36px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #1E90FF;
+        }
+
+        .direction-7 .timeline-dot.confirmed {
+            border-color: #38A169;
+            background: #C6F6D5;
+        }
+
+        .direction-7 .timeline-content {
+            background: #FAFAFA;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .direction-7 .timeline-date {
+            font-size: 12px;
+            color: #1E90FF;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .direction-7 .timeline-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #212121;
+            margin-bottom: 4px;
+        }
+
+        .direction-7 .timeline-description {
+            font-size: 14px;
+            color: #616161;
+        }
+
+        /* Dirección 8: Split Screen con Imagen */
+        .direction-8 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 100vh;
+        }
+
+        .direction-8 .image-side {
+            background: linear-gradient(135deg, #1E90FF 0%, #38A169 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .direction-8 .image-side .hero-text {
+            color: white;
+            text-align: center;
+        }
+
+        .direction-8 .hero-text h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .direction-8 .hero-text p {
+            font-size: 20px;
+            opacity: 0.95;
+        }
+
+        .direction-8 .form-side {
+            background: white;
+            padding: 80px 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .direction-8 .form-side h2 {
+            font-size: 32px;
+            font-weight: 600;
+            color: #212121;
+            margin-bottom: 32px;
+        }
+
+        .direction-8 .form-group {
+            margin-bottom: 20px;
+        }
+
+        .direction-8 .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #424242;
+            margin-bottom: 8px;
+        }
+
+        .direction-8 .form-input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #E0E0E0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        .direction-8 .form-input:focus {
+            outline: none;
+            border-color: #1E90FF;
+            box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.1);
+        }
+
+        .direction-8 .submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #1E90FF 0%, #38A169 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 16px;
+        }
+
+        .direction-8 .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(30, 144, 255, 0.3);
+        }
+
+        .thumbnail-grid {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            background: white;
+            padding: 12px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+            z-index: 999;
+        }
+
+        .thumbnail-btn {
+            width: 60px;
+            height: 40px;
+            border: 2px solid #E0E0E0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            color: #757575;
+            background: white;
+            transition: all 0.2s;
+        }
+
+        .thumbnail-btn:hover {
+            border-color: #1E90FF;
+        }
+
+        .thumbnail-btn.active {
+            border-color: #1E90FF;
+            background: #E0F0FF;
+            color: #1E90FF;
+        }
+
+        @media (max-width: 768px) {
+            .direction-2 {
+                flex-direction: column;
+            }
+
+            .direction-2 .sidebar {
+                width: 100%;
+            }
+
+            .direction-8 {
+                grid-template-columns: 1fr;
+            }
+
+            .direction-8 .image-side {
+                display: none;
+            }
+
+            .viewer-nav h1 {
+                font-size: 16px;
+            }
+
+            .nav-btn {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+
+            .thumbnail-grid {
+                bottom: 12px;
+                padding: 8px;
+                gap: 8px;
+            }
+
+            .thumbnail-btn {
+                width: 40px;
+                height: 30px;
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="viewer-nav">
+        <h1>🎨 DentalBooking - Direcciones de Diseño</h1>
+        <div class="viewer-nav-controls">
+            <button class="nav-btn" onclick="previousDirection()">← Anterior</button>
+            <button class="nav-btn" onclick="nextDirection()">Siguiente →</button>
+        </div>
+    </div>
+
+    <!-- Thumbnails Navigation -->
+    <div class="thumbnail-grid">
+        <button class="thumbnail-btn active" onclick="showDirection(1)">D1</button>
+        <button class="thumbnail-btn" onclick="showDirection(2)">D2</button>
+        <button class="thumbnail-btn" onclick="showDirection(3)">D3</button>
+        <button class="thumbnail-btn" onclick="showDirection(4)">D4</button>
+        <button class="thumbnail-btn" onclick="showDirection(5)">D5</button>
+        <button class="thumbnail-btn" onclick="showDirection(6)">D6</button>
+        <button class="thumbnail-btn" onclick="showDirection(7)">D7</button>
+        <button class="thumbnail-btn" onclick="showDirection(8)">D8</button>
+    </div>
+
+    <!-- Dirección 1: Dashboard Centrado con Cards Grandes -->
+    <div class="mockup-container active" id="direction-1">
+        <div class="mockup-header">
+            <h2>Dirección 1: Dashboard Centrado con Cards Grandes</h2>
+            <p>Layout centrado, cards prominentes con avatares de dentistas, diseño espacioso y amigable</p>
+            <div class="mockup-meta">
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Personalidad</div>
+                    <div class="mockup-meta-value">Amigable & Accesible</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Densidad</div>
+                    <div class="mockup-meta-value">Espacioso (mucha respiración)</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Navegación</div>
+                    <div class="mockup-meta-value">Top Nav + Centro</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Mejor para</div>
+                    <div class="mockup-meta-value">Pacientes primerizos, claridad máxima</div>
+                </div>
+            </div>
+        </div>
+        <div class="mockup-preview">
+            <div class="direction-1">
+                <div class="header-hero">
+                    <h1>¿Con qué dentista quieres agendar?</h1>
+                    <p>Selecciona un profesional para ver su disponibilidad</p>
+                </div>
+                <div class="dentist-cards">
+                    <div class="dentist-card">
+                        <div class="dentist-avatar">👨‍⚕️</div>
+                        <div class="dentist-name">Dr. García López</div>
+                        <div class="dentist-specialty">Odontología General</div>
+                        <div class="availability-badge">○ 12 slots disponibles</div>
+                    </div>
+                    <div class="dentist-card">
+                        <div class="dentist-avatar">👩‍⚕️</div>
+                        <div class="dentist-name">Dra. Martínez Silva</div>
+                        <div class="dentist-specialty">Ortodoncia</div>
+                        <div class="availability-badge">○ 8 slots disponibles</div>
+                    </div>
+                    <div class="dentist-card">
+                        <div class="dentist-avatar">👨‍⚕️</div>
+                        <div class="dentist-name">Dr. Ruiz Torres</div>
+                        <div class="dentist-specialty">Implantes y Cirugía</div>
+                        <div class="availability-badge">○ 15 slots disponibles</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dirección 2: Sidebar con Calendario Grid -->
+    <div class="mockup-container" id="direction-2">
+        <div class="mockup-header">
+            <h2>Dirección 2: Sidebar con Calendario Grid</h2>
+            <p>Navegación lateral fija, calendario como grid, ideal para desktop, profesional</p>
+            <div class="mockup-meta">
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Personalidad</div>
+                    <div class="mockup-meta-value">Profesional & Eficiente</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Densidad</div>
+                    <div class="mockup-meta-value">Balanceada</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Navegación</div>
+                    <div class="mockup-meta-value">Sidebar Fija</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Mejor para</div>
+                    <div class="mockup-meta-value">Usuarios desktop, personal administrativo</div>
+                </div>
+            </div>
+        </div>
+        <div class="mockup-preview">
+            <div class="direction-2">
+                <div class="sidebar">
+                    <div class="logo">DentalBooking</div>
+                    <div class="nav-menu">
+                        <div class="nav-item active">📅 Calendario</div>
+                        <div class="nav-item">📋 Mis Citas</div>
+                        <div class="nav-item">👤 Mi Perfil</div>
+                        <div class="nav-item">⚙️ Configuración</div>
+                    </div>
+                </div>
+                <div class="main-content">
+                    <div class="page-header">
+                        <h1>Calendario de Disponibilidad</h1>
+                        <p>Dr. García López - Noviembre 2025</p>
+                    </div>
+                    <div class="calendar-grid">
+                        <div class="calendar-header">L</div>
+                        <div class="calendar-header">M</div>
+                        <div class="calendar-header">X</div>
+                        <div class="calendar-header">J</div>
+                        <div class="calendar-header">V</div>
+                        <div class="calendar-header">S</div>
+                        <div class="calendar-header">D</div>
+                        
+                        <div class="calendar-slot occupied">1</div>
+                        <div class="calendar-slot occupied">2</div>
+                        <div class="calendar-slot available">3<br><small>10:00</small></div>
+                        <div class="calendar-slot available">4<br><small>10:00</small></div>
+                        <div class="calendar-slot available">5<br><small>09:00</small></div>
+                        <div class="calendar-slot occupied">6</div>
+                        <div class="calendar-slot occupied">7</div>
+                        
+                        <div class="calendar-slot available">8<br><small>10:00</small></div>
+                        <div class="calendar-slot available">9<br><small>10:00</small></div>
+                        <div class="calendar-slot available">10<br><small>11:00</small></div>
+                        <div class="calendar-slot available">11<br><small>10:00</small></div>
+                        <div class="calendar-slot occupied">12</div>
+                        <div class="calendar-slot occupied">13</div>
+                        <div class="calendar-slot occupied">14</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dirección 3: Mobile-First Stacked -->
+    <div class="mockup-container" id="direction-3">
+        <div class="mockup-header">
+            <h2>Dirección 3: Mobile-First Stacked</h2>
+            <p>Optimizado para móvil, elementos apilados verticalmente, acciones rápidas prominentes</p>
+            <div class="mockup-meta">
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Personalidad</div>
+                    <div class="mockup-meta-value">Moderno & Rápido</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Densidad</div>
+                    <div class="mockup-meta-value">Compacta (mobile optimizada)</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Navegación</div>
+                    <div class="mockup-meta-value">Bottom Nav (oculta en mockup)</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Mejor para</div>
+                    <div class="mockup-meta-value">Usuarios móvil, uso en movimiento</div>
+                </div>
+            </div>
+        </div>
+        <div class="mockup-preview">
+            <div class="direction-3">
+                <div class="mobile-header">
+                    <h1>Hola, Juan 👋</h1>
+                    <p>¿Qué necesitas hacer hoy?</p>
+                </div>
+                <div class="mobile-content">
+                    <div class="quick-actions">
+                        <div class="quick-action-btn">
+                            <div class="quick-action-icon">📅</div>
+                            <div class="quick-action-label">Agendar Cita</div>
+                        </div>
+                        <div class="quick-action-btn">
+                            <div class="quick-action-icon">📋</div>
+                            <div class="quick-action-label">Mis Citas</div>
+                        </div>
+                    </div>
+                    <h3 style="margin-bottom: 16px; font-size: 18px; color: #424242;">Próximas Citas</h3>
+                    <div class="appointment-list">
+                        <div class="appointment-card">
+                            <div class="appointment-date">MAR 25 NOV - 10:00 AM</div>
+                            <div class="appointment-doctor">Dr. García López</div>
+                            <div class="appointment-time">Limpieza dental • Clínica Centro</div>
+                        </div>
+                        <div class="appointment-card">
+                            <div class="appointment-date">VIE 5 DIC - 11:30 AM</div>
+                            <div class="appointment-doctor">Dra. Martínez Silva</div>
+                            <div class="appointment-time">Revisión ortodoncia • Clínica Centro</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dirección 4: Dense Information Dashboard -->
+    <div class="mockup-container" id="direction-4">
+        <div class="mockup-header">
+            <h2>Dirección 4: Dense Information Dashboard</h2>
+            <p>Información densa, panel administrativo, muchos datos visibles, eficiente para personal</p>
+            <div class="mockup-meta">
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Personalidad</div>
+                    <div class="mockup-meta-value">Eficiente & Data-Driven</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Densidad</div>
+                    <div class="mockup-meta-value">Densa (mucha info visible)</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Navegación</div>
+                    <div class="mockup-meta-value">Top Bar + Tabs</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Mejor para</div>
+                    <div class="mockup-meta-value">Personal administrativo, power users</div>
+                </div>
+            </div>
+        </div>
+        <div class="mockup-preview">
+            <div class="direction-4">
+                <div class="top-bar">
+                    <h1 style="font-size: 20px; font-weight: 600;">Panel Administrativo - DentalBooking</h1>
+                    <div style="font-size: 14px; color: #757575;">Miércoles 22 Noviembre 2025</div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">3</div>
+                        <div class="stat-label">Solicitudes Pendientes</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">18</div>
+                        <div class="stat-label">Citas Confirmadas Hoy</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">42</div>
+                        <div class="stat-label">Citas Esta Semana</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">94%</div>
+                        <div class="stat-label">Tasa de Asistencia</div>
+                    </div>
+                </div>
+                <div class="data-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Paciente</th>
+                                <th>Fecha/Hora</th>
+                                <th>Dentista</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>María González</strong><br><small>+34 666 777 888</small></td>
+                                <td>25 Nov, 10:00 AM</td>
+                                <td>Dr. García</td>
+                                <td><span style="background: #FFF9E6; color: #C79100; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;">⏳ Pendiente</span></td>
+                                <td><button style="padding: 6px 12px; background: #38A169; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;">✓ Aprobar</button></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Carlos Ruiz</strong><br><small>+34 611 222 333</small></td>
+                                <td>25 Nov, 11:30 AM</td>
+                                <td>Dra. Martínez</td>
+                                <td><span style="background: #C6F6D5; color: #22543D; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;">✓ Confirmada</span></td>
+                                <td><button style="padding: 6px 12px; background: #E0E0E0; color: #616161; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;">Ver</button></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Ana López</strong><br><small>+34 622 444 555</small></td>
+                                <td>26 Nov, 09:00 AM</td>
+                                <td>Dr. Ruiz</td>
+                                <td><span style="background: #C6F6D5; color: #22543D; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;">✓ Confirmada</span></td>
+                                <td><button style="padding: 6px 12px; background: #E0E0E0; color: #616161; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;">Ver</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dirección 5: Minimalista con Mucho Espacio -->
+    <div class="mockup-container" id="direction-5">
+        <div class="mockup-header">
+            <h2>Dirección 5: Minimalista con Mucho Espacio</h2>
+            <p>Diseño zen, mínimo elementos, máximo espacio en blanco, enfoque en una acción principal</p>
+            <div class="mockup-meta">
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Personalidad</div>
+                    <div class="mockup-meta-value">Zen & Enfocado</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Densidad</div>
+                    <div class="mockup-meta-value">Muy Espacioso</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Navegación</div>
+                    <div class="mockup-meta-value">Mínima, centrada en acción</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Mejor para</div>
+                    <div class="mockup-meta-value">Landing pages, conversión alta</div>
+                </div>
+            </div>
+        </div>
+        <div class="mockup-preview">
+            <div class="direction-5">
+                <div class="minimal-header">
+                    <h1>DentalBooking</h1>
+                    <p>Agenda tu cita en 2 minutos</p>
+                </div>
+                <div class="centered-action">
+                    <h2>¿Listo para agendar?</h2>
+                    <button class="big-cta">Ver Disponibilidad →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dirección 6: Card Gallery con Imágenes -->
+    <div class="mockup-container" id="direction-6">
+        <div class="mockup-header">
+            <h2>Dirección 6: Card Gallery con Imágenes</h2>
+            <p>Cards visuales con imágenes grandes, estilo Pinterest/Instagram, enfocado en contenido visual</p>
+            <div class="mockup-meta">
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Personalidad</div>
+                    <div class="mockup-meta-value">Visual & Atractivo</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Densidad</div>
+                    <div class="mockup-meta-value">Balanceada con mucho visual</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Navegación</div>
+                    <div class="mockup-meta-value">Grid Gallery</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Mejor para</div>
+                    <div class="mockup-meta-value">Mostrar servicios, marketing</div>
+                </div>
+            </div>
+        </div>
+        <div class="mockup-preview">
+            <div class="direction-6">
+                <div class="gallery-grid">
+                    <div class="gallery-card">
+                        <div class="card-image">🦷</div>
+                        <div class="card-content">
+                            <div class="card-title">Limpieza Dental</div>
+                            <div class="card-description">Limpieza profesional completa para mantener tu sonrisa saludable</div>
+                        </div>
+                    </div>
+                    <div class="gallery-card">
+                        <div class="card-image">✨</div>
+                        <div class="card-content">
+                            <div class="card-title">Blanqueamiento</div>
+                            <div class="card-description">Tratamiento de blanqueamiento dental para una sonrisa más brillante</div>
+                        </div>
+                    </div>
+                    <div class="gallery-card">
+                        <div class="card-image">🔧</div>
+                        <div class="card-content">
+                            <div class="card-title">Ortodoncia</div>
+                            <div class="card-description">Corrección dental con brackets o alineadores invisibles</div>
+                        </div>
+                    </div>
+                    <div class="gallery-card">
+                        <div class="card-image">💎</div>
+                        <div class="card-content">
+                            <div class="card-title">Implantes</div>
+                            <div class="card-description">Implantes dentales de última generación con garantía</div>
+                        </div>
+                    </div>
+                    <div class="gallery-card">
+                        <div class="card-image">🔍</div>
+                        <div class="card-content">
+                            <div class="card-title">Revisión</div>
+                            <div class="card-description">Check-up completo para prevenir problemas futuros</div>
+                        </div>
+                    </div>
+                    <div class="gallery-card">
+                        <div class="card-image">⚡</div>
+                        <div class="card-content">
+                            <div class="card-title">Urgencias</div>
+                            <div class="card-description">Atención de urgencias dentales el mismo día</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dirección 7: Timeline Vertical -->
+    <div class="mockup-container" id="direction-7">
+        <div class="mockup-header">
+            <h2>Dirección 7: Timeline Vertical</h2>
+            <p>Diseño cronológico con timeline visual, ideal para historial de citas y eventos</p>
+            <div class="mockup-meta">
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Personalidad</div>
+                    <div class="mockup-meta-value">Cronológico & Narrativo</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Densidad</div>
+                    <div class="mockup-meta-value">Balanceada</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Navegación</div>
+                    <div class="mockup-meta-value">Scroll vertical</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Mejor para</div>
+                    <div class="mockup-meta-value">Historial de citas, eventos temporales</div>
+                </div>
+            </div>
+        </div>
+        <div class="mockup-preview">
+            <div class="direction-7">
+                <div class="timeline-header">
+                    <h1>Mi Historial de Citas</h1>
+                    <p>Tus visitas al dentista</p>
+                </div>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot confirmed"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">25 NOV 2025 - 10:00 AM</div>
+                            <div class="timeline-title">Limpieza Dental - Dr. García</div>
+                            <div class="timeline-description">Clínica Centro • Confirmada ✓</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">15 OCT 2025 - 11:30 AM</div>
+                            <div class="timeline-title">Revisión Ortodoncia - Dra. Martínez</div>
+                            <div class="timeline-description">Clínica Centro • Completada</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">5 SEP 2025 - 09:00 AM</div>
+                            <div class="timeline-title">Colocación Brackets - Dra. Martínez</div>
+                            <div class="timeline-description">Clínica Centro • Completada</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">20 AGO 2025 - 10:00 AM</div>
+                            <div class="timeline-title">Primera Consulta - Dra. Martínez</div>
+                            <div class="timeline-description">Clínica Centro • Completada</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dirección 8: Split Screen con Imagen -->
+    <div class="mockup-container" id="direction-8">
+        <div class="mockup-header">
+            <h2>Dirección 8: Split Screen con Imagen/Hero</h2>
+            <p>Pantalla dividida 50/50, lado visual con hero, lado con formulario/contenido, ideal para landing/registro</p>
+            <div class="mockup-meta">
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Personalidad</div>
+                    <div class="mockup-meta-value">Bold & Impactante</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Densidad</div>
+                    <div class="mockup-meta-value">Enfocada (50% visual, 50% funcional)</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Navegación</div>
+                    <div class="mockup-meta-value">Split layout</div>
+                </div>
+                <div class="mockup-meta-item">
+                    <div class="mockup-meta-label">Mejor para</div>
+                    <div class="mockup-meta-value">Landing pages, registro, conversión</div>
+                </div>
+            </div>
+        </div>
+        <div class="mockup-preview">
+            <div class="direction-8">
+                <div class="image-side">
+                    <div class="hero-text">
+                        <h1>DentalBooking</h1>
+                        <p>Tu sonrisa, tu horario</p>
+                    </div>
+                </div>
+                <div class="form-side">
+                    <h2>Crea tu Cuenta</h2>
+                    <div class="form-group">
+                        <label class="form-label">Nombre Completo</label>
+                        <input type="text" class="form-input" placeholder="Juan Pérez">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" placeholder="tu@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Teléfono</label>
+                        <input type="tel" class="form-input" placeholder="+34 666 777 888">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Contraseña</label>
+                        <input type="password" class="form-input" placeholder="••••••••">
+                    </div>
+                    <button class="submit-btn">Crear Cuenta →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentDirection = 1;
+        const totalDirections = 8;
+
+        function showDirection(num) {
+            document.querySelectorAll('.mockup-container').forEach(container => {
+                container.classList.remove('active');
+            });
+            document.querySelectorAll('.thumbnail-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            document.getElementById(`direction-${num}`).classList.add('active');
+            document.querySelectorAll('.thumbnail-btn')[num - 1].classList.add('active');
+            currentDirection = num;
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function nextDirection() {
+            if (currentDirection < totalDirections) {
+                showDirection(currentDirection + 1);
+            }
+        }
+
+        function previousDirection() {
+            if (currentDirection > 1) {
+                showDirection(currentDirection - 1);
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight') {
+                nextDirection();
+            } else if (e.key === 'ArrowLeft') {
+                previousDirection();
+            }
+        });
+
+        console.log('🎨 DentalBooking Design Directions loaded - Use arrow keys or navigation buttons');
+    </script>
+</body>
+</html>

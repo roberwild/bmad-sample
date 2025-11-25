@@ -1,0 +1,114 @@
+# DentalBooking - Local Development Infrastructure
+# Provides: PostgreSQL, RabbitMQ, Redis for microservices
+
+services:
+  # ==================== DATABASE ====================
+  postgres:
+    image: postgres:15-alpine
+    container_name: dental_postgres
+    environment:
+      POSTGRES_DB: dental_booking
+      POSTGRES_USER: dental_user
+      POSTGRES_PASSWORD: dental_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/db/init:/docker-entrypoint-initdb.d
+    networks:
+      - dental_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dental_user -d dental_booking"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==================== MESSAGE BROKER ====================
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: dental_rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: dental_user
+      RABBITMQ_DEFAULT_PASS: dental_password
+    ports:
+      - "5672:5672"   # AMQP protocol
+      - "15672:15672" # Management UI
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - dental_network
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==================== CACHE ====================
+  redis:
+    image: redis:7-alpine
+    container_name: dental_redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    networks:
+      - dental_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # ==================== OPTIONAL: ADMINER (DB UI) ====================
+  adminer:
+    image: adminer:latest
+    container_name: dental_adminer
+    ports:
+      - "8090:8080"
+    networks:
+      - dental_network
+    depends_on:
+      - postgres
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+      ADMINER_DESIGN: nette
+
+  # ==================== MAILHOG (EMAIL TESTING) ====================
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: dental_mailhog
+    ports:
+      - "1025:1025"  # SMTP server
+      - "8025:8025"  # Web UI
+    networks:
+      - dental_network
+    logging:
+      driver: "none"  # Disable logs for cleaner output
+
+# ==================== VOLUMES ====================
+volumes:
+  postgres_data:
+    driver: local
+  rabbitmq_data:
+    driver: local
+  redis_data:
+    driver: local
+
+# ==================== NETWORKS ====================
+networks:
+  dental_network:
+    driver: bridge
+
+# ==================== USAGE ====================
+# Start all services:  docker-compose up -d
+# Stop all services:   docker-compose down
+# View logs:           docker-compose logs -f [service_name]
+# Reset data:          docker-compose down -v
+
+# Access:
+# - PostgreSQL:  localhost:5432 (user: dental_user, password: dental_password, db: dental_booking)
+# - RabbitMQ UI: http://localhost:15672 (user: dental_user, password: dental_password)
+# - Redis:       localhost:6379
+# - Adminer:     http://localhost:8090 (Database management UI)
+

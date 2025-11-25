@@ -1,0 +1,58 @@
+sequenceDiagram
+    actor Patient
+    participant WebApp as React Web App
+    participant Gateway as API Gateway<br/>(8080)
+    participant User as User Service<br/>(8082)
+    participant Appointment as Appointment Service<br/>(8083)
+    participant DB as PostgreSQL
+    participant RabbitMQ
+    participant Notification as Notification Service<br/>(8085)
+    participant Audit as Audit Service<br/>(8088)
+
+    Patient->>WebApp: "Eliminar mi cuenta"
+    WebApp-->>Patient: Mostrar confirmación GDPR
+    
+    Patient->>WebApp: Confirma: "Eliminar todos mis datos"
+    WebApp->>Gateway: DELETE /api/v1/users/me<br/>Authorization: Bearer {token}
+    
+    Gateway->>Gateway: Validate JWT + Extract userId
+    Gateway->>User: Forward request
+    
+    User->>DB: BEGIN TRANSACTION
+    
+    User->>DB: SELECT user WHERE id = ?
+    DB-->>User: User data (para auditoría)
+    
+    User-->>RabbitMQ: Publish: UserDeletionRequested<br/>{userId, email, requestedAt}
+    
+    Note over RabbitMQ: Iniciar proceso de eliminación en cascada
+    
+    par Delete from all services
+        RabbitMQ-->>Appointment: Consume: UserDeletionRequested
+        Appointment->>DB: DELETE appointment_requests<br/>WHERE user_id = ?
+        Appointment->>DB: UPDATE appointments<br/>SET user_id = NULL,<br/>notes = 'GDPR deletion'<br/>WHERE user_id = ?<br/>(Keep for stats, anonymize)
+    and
+        RabbitMQ-->>Notification: Consume: UserDeletionRequested
+        Notification->>DB: DELETE push_tokens<br/>WHERE user_id = ?
+        Notification->>DB: DELETE notification_logs<br/>WHERE user_id = ?
+    and
+        User->>DB: DELETE refresh_tokens<br/>WHERE user_id = ?
+        User->>DB: DELETE verification_codes<br/>WHERE user_id = ?
+        User->>DB: DELETE user_notification_preferences<br/>WHERE user_id = ?
+        User->>DB: DELETE users<br/>WHERE id = ?
+    end
+    
+    User->>DB: COMMIT
+    
+    User-->>RabbitMQ: Publish: UserDeleted<br/>{userId (anonymized), deletedAt}
+    
+    RabbitMQ-->>Audit: Consume: UserDeleted
+    Audit->>DB: INSERT audit_log<br/>(action: USER_DELETED_GDPR,<br/>user_id: 'ANONYMIZED',<br/>details: {original_email_hash})
+    
+    User-->>Gateway: 204 No Content
+    Gateway-->>WebApp: Response
+    WebApp->>WebApp: Clear all tokens
+    WebApp->>WebApp: Redirect to home
+    WebApp-->>Patient: "Tu cuenta ha sido eliminada"
+
+

@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DentalBooking - Explorador de Temas de Color</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+            background: #f5f5f5;
+            padding: 24px;
+            line-height: 1.5;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1E90FF 0%, #38A169 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 16px;
+            margin-bottom: 32px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 18px;
+            opacity: 0.95;
+        }
+
+        .theme-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 32px;
+        }
+
+        .theme-card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .theme-header {
+            margin-bottom: 24px;
+        }
+
+        .theme-header h2 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .theme-description {
+            color: #616161;
+            font-size: 16px;
+        }
+
+        .color-palette {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .color-swatch {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .color-display {
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .color-info {
+            background: white;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .color-name {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #212121;
+        }
+
+        .color-hex {
+            font-size: 11px;
+            color: #757575;
+            font-family: 'Courier New', monospace;
+        }
+
+        .components-preview {
+            display: grid;
+            gap: 24px;
+        }
+
+        .component-section {
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 24px;
+            background: #fafafa;
+        }
+
+        .component-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #424242;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .buttons-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1E90FF 0%, #1A7AD9 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #1E90FF;
+            border: 2px solid #1E90FF;
+        }
+
+        .btn-success {
+            background: #38A169;
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #9E9E9E;
+            color: #616161;
+        }
+
+        .forms-demo {
+            display: grid;
+            gap: 16px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #424242;
+        }
+
+        .input {
+            padding: 12px;
+            border: 2px solid #E0E0E0;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: #1E90FF;
+            box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.1);
+        }
+
+        .input::placeholder {
+            color: #9E9E9E;
+        }
+
+        .cards-demo {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border: 1px solid #e0e0e0;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #212121;
+            margin-bottom: 8px;
+        }
+
+        .card-text {
+            font-size: 14px;
+            color: #616161;
+            line-height: 1.6;
+        }
+
+        .alerts-demo {
+            display: grid;
+            gap: 12px;
+        }
+
+        .alert {
+            padding: 16px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        .alert-success {
+            background: #C6F6D5;
+            color: #22543D;
+            border: 1px solid #38A169;
+        }
+
+        .alert-warning {
+            background: #FFF9E6;
+            color: #C79100;
+            border: 1px solid #FFC107;
+        }
+
+        .alert-error {
+            background: #FFEBEE;
+            color: #C62828;
+            border: 1px solid #E57373;
+        }
+
+        .alert-info {
+            background: #E3F2FD;
+            color: #1976D2;
+            border: 1px solid #64B5F6;
+        }
+
+        .gradients-showcase {
+            display: grid;
+            gap: 16px;
+        }
+
+        .gradient-box {
+            height: 120px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .gradient-primary {
+            background: linear-gradient(135deg, #1E90FF 0%, #38A169 100%);
+        }
+
+        .gradient-secondary {
+            background: linear-gradient(180deg, #E0F0FF 0%, #F0F8FF 100%);
+            color: #1E90FF;
+        }
+
+        .gradient-tertiary {
+            background: linear-gradient(120deg, #F0FFF4 0%, #C6F6D5 100%);
+            color: #22543D;
+        }
+
+        .gradient-radial {
+            background: radial-gradient(circle at top right, #47ABFF 0%, #E0F0FF 70%);
+            color: #1E90FF;
+        }
+
+        .gradient-glass {
+            background: linear-gradient(135deg, 
+                rgba(30, 144, 255, 0.1) 0%, 
+                rgba(56, 161, 105, 0.1) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #424242;
+        }
+
+        .badges-demo {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-available {
+            background: #C6F6D5;
+            color: #22543D;
+        }
+
+        .badge-pending {
+            background: #FFF9E6;
+            color: #C79100;
+        }
+
+        .badge-confirmed {
+            background: #38A169;
+            color: white;
+        }
+
+        .badge-occupied {
+            background: #E0E0E0;
+            color: #616161;
+        }
+
+        .calendar-preview {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .calendar-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #212121;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .calendar-day-header {
+            font-size: 12px;
+            font-weight: 600;
+            color: #757575;
+            text-align: center;
+            padding: 8px 0;
+        }
+
+        .calendar-day-available {
+            background: #C6F6D5;
+            color: #22543D;
+        }
+
+        .calendar-day-available:hover {
+            background: #9AE6B4;
+            transform: scale(1.05);
+        }
+
+        .calendar-day-occupied {
+            background: #F5F5F5;
+            color: #BDBDBD;
+            cursor: not-allowed;
+        }
+
+        .calendar-day-selected {
+            background: #1E90FF;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 16px;
+            }
+
+            .header {
+                padding: 24px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .color-palette {
+                grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            }
+
+            .buttons-row {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        .comparison-note {
+            background: linear-gradient(135deg, rgba(30, 144, 255, 0.1) 0%, rgba(56, 161, 105, 0.1) 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 32px;
+            border: 1px solid rgba(30, 144, 255, 0.2);
+        }
+
+        .comparison-note h3 {
+            color: #1E90FF;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .comparison-note p {
+            color: #424242;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎨 DentalBooking - Explorador de Temas de Color</h1>
+        <p>Paleta Azul & Verde Pastel con Degradados | Sistema de Diseño Completo</p>
+    </div>
+
+    <div class="theme-grid">
+        <!-- Tema Principal -->
+        <div class="theme-card">
+            <div class="theme-header">
+                <h2>✨ Tema Principal - Azul & Verde Pastel</h2>
+                <p class="theme-description">
+                    <strong>Personalidad:</strong> Profesional pero cercano, moderno y accesible<br>
+                    <strong>Mejor para:</strong> Aplicación principal de DentalBooking (web + móvil)<br>
+                    <strong>Emoción:</strong> Confianza + Tranquilidad + Bienestar
+                </p>
+            </div>
+
+            <h3 class="component-title">Paleta de Colores Primarios</h3>
+            <div class="color-palette">
+                <div class="color-swatch">
+                    <div class="color-display" style="background: #F0F8FF; color: #1E90FF;">50</div>
+                    <div class="color-info">
+                        <div class="color-name">Primary 50</div>
+                        <div class="color-hex">#F0F8FF</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="color-display" style="background: #E0F0FF; color: #1E90FF;">100</div>
+                    <div class="color-info">
+                        <div class="color-name">Primary 100</div>
+                        <div class="color-hex">#E0F0FF</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="color-display" style="background: #BAE0FF; color: #0F4D8C;">200</div>
+                    <div class="color-info">
+                        <div class="color-name">Primary 200</div>
+                        <div class="color-hex">#BAE0FF</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="color-display" style="background: #7CC4FF;">300</div>
+                    <div class="color-info">
+                        <div class="color-name">Primary 300</div>
+                        <div class="color-hex">#7CC4FF</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="color-display" style="background: #47ABFF;">400</div>
+                    <div class="color-info">
+                        <div class="color-name">Primary 400</div>
+                        <div class="color-hex">#47ABFF</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="color-display" style="background: #1E90FF;">⭐ 500</div>
+                    <div class="color-info">
+                        <div class="color-name">Primary 500</div>
+                        <div class="color-hex">#1E90FF</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="color-display" style="background: #1A7AD9;">600</div>
+                    <div class="color-info">
+                        <div class="color-name">Primary 600</div>
+                        <div class="color-hex">#1A7AD9</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="color-display" style="background: #1564B3;">700</div>
+                    <div class="color-info">
+                        <div class="color-name">Primary 700</div>
+                        <div class="color-hex">#1564B3</div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="component-title">Paleta de Colores Secundarios (Verde)</h3>
+            <div class="color-palette">
+                <div class="color-swatch">
+                    <div class="color-display" style="background: #F0FFF4; color: #38A169;">50</div>
+                    <div class="color-info">
+                        <div class="color-name">Secondary 50</div>
+                        <div class="color-hex">#F0FFF4</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="color-display" style="background: #C6F6D5; color: #22543D;">100</div>
+                    <div class="color-info">
+                        <div class="color-name">Secondary 100</div>
+                        <div class="color-hex">#C6F6D5</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="color-display" style="background: #9AE6B4; color: #22543D;">200</div>
+                    <div class="color-info">
+                        <div class="color-name">Secondary 200</div>
+                        <div class="color-hex">#9AE6B4</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="color-display" style="background: #68D391;">300</div>
+                    <div class="color-info">
+                        <div class="color-name">Secondary 300</div>
+                        <div class="color-hex">#68D391</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="color-display" style="background: #48BB78;">400</div>
+                    <div class="color-info">
+                        <div class="color-name">Secondary 400</div>
+                        <div class="color-hex">#48BB78</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="color-display" style="background: #38A169;">⭐ 500</div>
+                    <div class="color-info">
+                        <div class="color-name">Secondary 500</div>
+                        <div class="color-hex">#38A169</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="color-display" style="background: #2F855A;">600</div>
+                    <div class="color-info">
+                        <div class="color-name">Secondary 600</div>
+                        <div class="color-hex">#2F855A</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="color-display" style="background: #276749;">700</div>
+                    <div class="color-info">
+                        <div class="color-name">Secondary 700</div>
+                        <div class="color-hex">#276749</div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="component-title">Degradados Característicos</h3>
+            <div class="gradients-showcase">
+                <div class="gradient-box gradient-primary">
+                    Degradado Principal (Azul → Verde)
+                </div>
+                <div class="gradient-box gradient-secondary">
+                    Degradado Secundario (Azul Claro)
+                </div>
+                <div class="gradient-box gradient-tertiary">
+                    Degradado Terciario (Verde Claro)
+                </div>
+                <div class="gradient-box gradient-radial">
+                    Degradado Radial (Spotlight)
+                </div>
+                <div class="gradient-box gradient-glass">
+                    Degradado Glass (Glassmorphism)
+                </div>
+            </div>
+
+            <div class="component-section">
+                <h3 class="component-title">Botones</h3>
+                <div class="buttons-row">
+                    <button class="btn btn-primary">Solicitar Cita</button>
+                    <button class="btn btn-secondary">Ver Disponibilidad</button>
+                    <button class="btn btn-success">✓ Confirmar</button>
+                    <button class="btn btn-outline">Cancelar</button>
+                </div>
+            </div>
+
+            <div class="component-section">
+                <h3 class="component-title">Formularios</h3>
+                <div class="forms-demo">
+                    <div class="input-group">
+                        <label class="input-label">Nombre Completo</label>
+                        <input type="text" class="input" placeholder="Escribe tu nombre">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Email</label>
+                        <input type="email" class="input" placeholder="tu@email.com">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Teléfono</label>
+                        <input type="tel" class="input" placeholder="+34 XXX XXX XXX">
+                    </div>
+                </div>
+            </div>
+
+            <div class="component-section">
+                <h3 class="component-title">Tarjetas (Cards)</h3>
+                <div class="cards-demo">
+                    <div class="card">
+                        <div class="card-title">Dr. García López</div>
+                        <p class="card-text">Odontología general y estética. 15 años de experiencia.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Dra. Martínez Silva</div>
+                        <p class="card-text">Especialista en ortodoncia y periodoncia.</p>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Dr. Ruiz Torres</div>
+                        <p class="card-text">Implantes dentales y cirugía oral.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="component-section">
+                <h3 class="component-title">Alertas y Notificaciones</h3>
+                <div class="alerts-demo">
+                    <div class="alert alert-success">
+                        ✓ Tu cita fue confirmada exitosamente
+                    </div>
+                    <div class="alert alert-warning">
+                        ⏳ Tu solicitud está pendiente de validación
+                    </div>
+                    <div class="alert alert-error">
+                        ✗ Este horario ya no está disponible
+                    </div>
+                    <div class="alert alert-info">
+                        ℹ️ Recibirás un recordatorio 24h antes de tu cita
+                    </div>
+                </div>
+            </div>
+
+            <div class="component-section">
+                <h3 class="component-title">Estados de Citas (Badges)</h3>
+                <div class="badges-demo">
+                    <div class="badge badge-available">○ Disponible</div>
+                    <div class="badge badge-pending">⏳ Pendiente</div>
+                    <div class="badge badge-confirmed">✓ Confirmada</div>
+                    <div class="badge badge-occupied">● Ocupada</div>
+                </div>
+            </div>
+
+            <div class="component-section">
+                <h3 class="component-title">Preview: Calendario de Disponibilidad</h3>
+                <div class="calendar-preview">
+                    <div class="calendar-header">
+                        <div class="calendar-title">Noviembre 2025</div>
+                        <div class="badges-demo">
+                            <div class="badge badge-available">Dr. García</div>
+                        </div>
+                    </div>
+                    <div class="calendar-grid">
+                        <div class="calendar-day-header">L</div>
+                        <div class="calendar-day-header">M</div>
+                        <div class="calendar-day-header">X</div>
+                        <div class="calendar-day-header">J</div>
+                        <div class="calendar-day-header">V</div>
+                        <div class="calendar-day-header">S</div>
+                        <div class="calendar-day-header">D</div>
+                        
+                        <div class="calendar-day calendar-day-occupied">1</div>
+                        <div class="calendar-day calendar-day-occupied">2</div>
+                        <div class="calendar-day calendar-day-occupied">3</div>
+                        <div class="calendar-day calendar-day-available">4</div>
+                        <div class="calendar-day calendar-day-available">5</div>
+                        <div class="calendar-day calendar-day-occupied">6</div>
+                        <div class="calendar-day calendar-day-occupied">7</div>
+                        
+                        <div class="calendar-day calendar-day-available">8</div>
+                        <div class="calendar-day calendar-day-available">9</div>
+                        <div class="calendar-day calendar-day-selected">10</div>
+                        <div class="calendar-day calendar-day-available">11</div>
+                        <div class="calendar-day calendar-day-available">12</div>
+                        <div class="calendar-day calendar-day-occupied">13</div>
+                        <div class="calendar-day calendar-day-occupied">14</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="comparison-note">
+            <h3>💡 Notas de Diseño</h3>
+            <p>
+                <strong>Azul Pastel (#1E90FF):</strong> Transmite confianza y profesionalismo sin ser intimidante. Es el color principal para CTAs y elementos interactivos clave.<br><br>
+                
+                <strong>Verde Pastel (#38A169):</strong> Representa salud, bienestar y confirmación positiva. Usado para estados de éxito, disponibilidad y citas confirmadas.<br><br>
+                
+                <strong>Degradados:</strong> Los degradados azul-verde aportan modernidad y dinamismo, diferenciando a DentalBooking de clínicas tradicionales con estética corporativa rígida.<br><br>
+                
+                <strong>Accesibilidad:</strong> Todos los colores cumplen WCAG 2.1 AA para contraste (requerido en España). Los estados usan iconos + color + texto para máxima claridad.<br><br>
+                
+                <strong>Consistencia:</strong> Este sistema de colores se aplica de forma consistente en web y móvil, creando una experiencia coherente en todas las plataformas.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Interactividad básica
+        document.querySelectorAll('.calendar-day-available').forEach(day => {
+            day.addEventListener('click', function() {
+                document.querySelectorAll('.calendar-day-selected').forEach(selected => {
+                    selected.classList.remove('calendar-day-selected');
+                    selected.classList.add('calendar-day-available');
+                });
+                this.classList.remove('calendar-day-available');
+                this.classList.add('calendar-day-selected');
+            });
+        });
+
+        console.log('🎨 DentalBooking Color Theme Explorer cargado correctamente');
+    </script>
+</body>
+</html>

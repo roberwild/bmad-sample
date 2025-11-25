@@ -1,0 +1,47 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: calendar-service
+  
+  datasource:
+    url: jdbc:postgresql://localhost:5432/dental_booking
+    username: dental_user
+    password: dental_password
+    driver-class-name: org.postgresql.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: none # Schema managed by init scripts
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: dental_booking_appointments
+        format_sql: true
+  
+  redis:
+    host: localhost
+    port: 6379
+    timeout: 2000ms
+  
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: dental_user
+    password: dental_password
+    
+calendar:
+  availability:
+    range-days: 30 # Max days to query
+    cache-ttl-seconds: 30 # Redis cache TTL
+    slot-duration-minutes: 30 # Default slot duration
+
+logging:
+  level:
+    com.dental.booking.calendar: DEBUG
+    org.springframework: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+

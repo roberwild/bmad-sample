@@ -1,0 +1,58 @@
+server:
+  port: 0  # Random port for tests
+
+spring:
+  application:
+    name: auth-service-test
+  
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        format_sql: true
+    open-in-view: false
+  
+  h2:
+    console:
+      enabled: false
+
+# JWT Configuration for tests
+jwt:
+  secret: test-secret-key-must-be-at-least-256-bits-long-for-hs256-algorithm-this-is-for-testing-only
+  expiration: 86400000  # 24 hours
+  refresh-expiration: 2592000000  # 30 days
+
+# Security Configuration for tests
+security:
+  password:
+    bcrypt-strength: 4  # Lower for faster tests
+  rate-limit:
+    login-attempts: 5
+    lockout-duration: 900000
+
+# Logging for tests
+logging:
+  level:
+    root: ERROR
+    com.dental.booking: DEBUG
+    org.springframework: ERROR
+    org.hibernate: ERROR
+
+# Application Configuration
+app:
+  name: DentalBooking Auth Service Test
+  version: 1.0.0-TEST
+  frontend-url: http://localhost:3000
+
+
+
+

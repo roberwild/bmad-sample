@@ -1,0 +1,56 @@
+sequenceDiagram
+    participant Cron as Scheduled Job<br/>(Cron/Spring @Scheduled)
+    participant Appointment as Appointment Service<br/>(8083)
+    participant DB as PostgreSQL
+    participant RabbitMQ
+    participant Notification as Notification Service<br/>(8085)
+    participant SMS as AWS SNS
+    participant Audit as Audit Service<br/>(8088)
+
+    Note over Cron,Audit: Job ejecuta cada hora (ej: 8:00, 9:00, 10:00...)
+    
+    Cron->>Appointment: @Scheduled(cron="0 0 * * * *")<br/>Execute: sendReminders()
+    
+    Appointment->>DB: SELECT appointments<br/>WHERE status = 'CONFIRMED'<br/>AND start_time BETWEEN<br/>NOW() + 23h AND NOW() + 25h<br/>AND reminder_sent = FALSE
+    
+    DB-->>Appointment: Appointments needing reminder<br/>(ej: 5 citas mañana)
+    
+    loop For each appointment
+        Appointment->>DB: BEGIN TRANSACTION
+        
+        Appointment->>DB: UPDATE appointment<br/>SET reminder_sent = TRUE,<br/>reminder_sent_at = NOW()<br/>WHERE id = ?
+        
+        Appointment->>DB: COMMIT
+        
+        Appointment-->>RabbitMQ: Publish: ReminderScheduled<br/>{appointmentId, userId, dentistId, dateTime, phone}
+        
+        RabbitMQ-->>Notification: Consume: ReminderScheduled
+        
+        Notification->>DB: Get patient phone + appointment details
+        
+        Notification->>SMS: SendMessage<br/>To: +34XXXXXXXXX<br/>Message: "Recordatorio: Tienes cita mañana<br/>{date} a las {time} con {dentist}.<br/>Confirma tu asistencia."
+        
+        alt SMS sent successfully
+            SMS-->>Notification: MessageId + Status: Delivered
+            Notification->>DB: INSERT sms_logs<br/>(appointment_id, phone, status: SENT,<br/>provider_message_id, sent_at)
+            
+            Notification-->>RabbitMQ: Publish: ReminderSent<br/>{appointmentId, success: true}
+            
+            RabbitMQ-->>Audit: Consume: ReminderSent
+            Audit->>DB: Log audit event<br/>(action: REMINDER_SENT)
+        else SMS failed
+            SMS-->>Notification: Error (ej: Invalid phone, No credit)
+            Notification->>DB: INSERT sms_logs<br/>(status: FAILED, error_message)
+            
+            Notification-->>RabbitMQ: Publish: ReminderFailed<br/>{appointmentId, error}
+            
+            RabbitMQ-->>Audit: Consume: ReminderFailed
+            Audit->>DB: Log audit event<br/>(action: REMINDER_FAILED)
+            
+            Note over Notification: Retry logic con exponential backoff
+        end
+    end
+    
+    Appointment->>DB: Log batch execution<br/>(reminders_sent: 5, failed: 0)
+
+

@@ -1,0 +1,46 @@
+sequenceDiagram
+    actor Patient
+    participant WebApp as React Web App
+    participant Gateway as API Gateway<br/>(8080)
+    participant Auth as Auth Service<br/>(8081)
+    participant User as User Service<br/>(8082)
+    participant DB as PostgreSQL
+    participant RabbitMQ
+    participant Notification as Notification Service<br/>(8085)
+    participant MailHog as MailHog<br/>(Email)
+    participant Audit as Audit Service<br/>(8088)
+
+    Patient->>WebApp: Completa formulario registro
+    WebApp->>WebApp: Validación cliente (Zod)
+    
+    WebApp->>Gateway: POST /api/v1/auth/register<br/>{email, password, fullName, phone, gdprConsent}
+    Gateway->>Gateway: Rate limiting check
+    Gateway->>Auth: Forward request
+    
+    Auth->>DB: Check if email exists
+    DB-->>Auth: Email not found
+    
+    Auth->>Auth: Hash password (BCrypt cost 12)
+    Auth->>DB: INSERT user<br/>(status: UNVERIFIED, role: PATIENT)
+    DB-->>Auth: User created (UUID)
+    
+    Auth->>Auth: Generate JWT tokens<br/>(access 24h + refresh 30d)
+    Auth->>DB: Save refresh token
+    
+    Auth->>Auth: Generate verification code (6 digits)
+    Auth->>DB: Save verification code (expires 15 min)
+    
+    Auth-->>RabbitMQ: Publish event: UserRegistered<br/>{userId, email, verificationCode}
+    
+    RabbitMQ-->>Notification: Consume: UserRegistered
+    Notification->>MailHog: Send verification email<br/>(código: XXXXXX)
+    
+    RabbitMQ-->>Audit: Consume: UserRegistered
+    Audit->>DB: Log audit event<br/>(action: USER_REGISTERED)
+    
+    Auth-->>Gateway: 201 Created<br/>{user, accessToken, refreshToken}
+    Gateway-->>WebApp: Response
+    WebApp->>WebApp: Store tokens in localStorage
+    WebApp-->>Patient: Mostrar: "Verifica tu email"
+
+
